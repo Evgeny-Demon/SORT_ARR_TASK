@@ -10,7 +10,6 @@ let kindInput = document.querySelector('.kind__input'); // поле с назв�
 const colorInput = document.querySelector('.color__input'); // поле с названием цвета
 const weightInput = document.querySelector('.weight__input'); // поле с весом
 const addActionButton = document.querySelector('.add__action__btn'); // кнопка добавления
-const sortInput = document.querySelector('.sort__input')
 
 
 let minW = document.querySelector('.minweight__input');
@@ -126,54 +125,70 @@ let sortKind = 'Пузырьковая сортировка'; // инициал�
 let sortTime = '-'; // инициализация состояния времени сортировки
 
 const comparationColor = (a, b) => {
+  let arrColor = [a, b]; 
+  const keysColor = [
+  {color : 'фиолетовый', key : 0},
+  {color : 'зеленый', key : 1},
+  {color : 'розово-красный', key : 2},
+  {color : 'желтый', key : 3},
+  {color : 'светло-коричневый', key : 4}  
+  ];
+  
+  
+for (let k = 0; k < arrColor.length; k++) {
+  for(let i = 0; i < keysColor.length; i++) {
+    if (keysColor[i].color === arrColor[k]) {
+      arrColor[k] = keysColor[i].key;
+      break;
+    }
+  }
+}
+return arrColor[0] - arrColor[1];
+};
   // TODO: допишите функцию сравнения двух элементов по цвету
 
-};
 
 
 const sortAPI = {
+
   bubbleSort(arr, comparation) {
     // TODO: допишите функцию сортировки пузырьком
 
-    comparation.toLowerCase().trim();
+    //comparation.toLowerCase().trim();
     
     for(let i = 0; i < arr.length - 1; i++) {
         for(j = 0; j < arr.length - 1 - i; j++) {
-          if(arr[j].color != comparation) {
+          
+          if(comparation(arr[0].color, arr[j + 1].color) > 0) {
             [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
           };
         }
-        console.log(arr);
     }
     return arr;
   },
 
-  quickSort(arr, key, targetColor) {
+  quickSort(arr, comparation) {
   if (arr.length <= 1) return arr;
 
   const pivot = arr[arr.length - 1];
-  const pivotVal = pivot[key] || '';
   const left = [];
   const right = [];
 
   for (let i = 0; i < arr.length - 1; i++) {
-    const val = arr[i][key] || '';
 
     
-    if (targetColor && val === targetColor) {
+    if (comparation(arr[i].color, pivot.color) <= 0) {
       left.push(arr[i]);
     } 
-    else if (val.localeCompare(pivotVal, 'ru') <= 0) {
-      left.push(arr[i]);
-    } else {
+     else {
       right.push(arr[i]);
     }
   }
 
   return [
-    ...this.quickSort(left, key, targetColor),
+    ...this.quickSort(left, comparation),
     pivot,
-    ...this.quickSort(right, key, targetColor)
+    ...this.quickSort(right, comparation)
   ];
     // TODO: допишите функцию быстрой сортировки
   },
@@ -209,17 +224,17 @@ sortActionButton.addEventListener('click', () => {  //ЗАПУСК СОРТИР�
     let result;
     let end;
 if (sortKindLabel.textContent === 'Пузырьковая сортировка') {
+
     start = Date.now();
-    result = display(sortAPI.bubbleSort(fruits, sortInput.value));
+    result = display(sortAPI.bubbleSort(fruits, comparationColor));
     end = Date.now();
     sortTimeLabel.innerHTML = `${end - start}`;
 };
 
 if(sortKindLabel.textContent ==='Быстрая сортировка') {
      
-    const target = sortInput.value.toLowerCase().trim() || null;
     start = Date.now();
-    display(sortAPI.quickSort(fruits, "color", target));
+    display(sortAPI.quickSort(fruits, comparationColor));
     end = Date.now();
     sortTimeLabel.innerHTML = `${end - start}`;
 };
